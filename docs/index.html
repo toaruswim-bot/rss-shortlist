@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Try RSS Shortlist in your browser. Rank sample headlines, remove duplicates and export JSON.">
+<title>RSS Shortlist · Interactive demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:0 5% 42px;max-width:1190px;background:#f5f5ef;color:#142d2a;font:16px/1.6 system-ui,sans-serif}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:78px;border-bottom:1px solid #cbd3ca}strong{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.6px}svg{background:#07594c;border-radius:9px;padding:6px}
+button,a,input,textarea{font:inherit;color:inherit}button,a{cursor:pointer;font-weight:600}button{background:transparent;border:1px solid #a5bab1;border-radius:9px;padding:8px 14px;font-size:14px}button:hover{background:#e4f4e9}
+h1{font-size:clamp(27px,4vw,46px);line-height:1.32;letter-spacing:-.04em;margin:28px 0 8px}p{margin:0 0 22px;color:#48615b;font-size:15px}
+main{display:grid;grid-template-columns: 2fr 3fr;gap:20px;align-items:start}section{border:1px solid #d7ddd4;background:white;padding:24px;border-radius:16px;min-width:0}
+h2{font-size:19px;letter-spacing:-.03em;margin:0}label,summary{display:block;font-size:14px;font-weight:650;margin:17px 0 6px}summary{cursor:pointer;color:#126452;display:list-item}
+input,textarea{background:#fafbf8;border:1px solid #bbc9bf;padding:9px 11px;border-radius:8px;width:100%;min-width:0}
+.pair{display:grid;grid-template-columns:1fr 82px;gap:10px;margin-bottom:9px}.pair label{margin-bottom:0}
+textarea{resize:vertical;line-height:1.45}small{color:#49665e;font-size:13px}#save{background:#06594c;color:white;border-color:transparent}#save:disabled{opacity:.5;cursor:default}
+#stats{font-size:14px;color:#326456;background:#e9f5e8;border-radius:8px;padding:9px 12px;margin:17px 0 0}
+article{display:grid;grid-template-columns:52px 1fr;gap:15px;align-items:center;padding:17px 0;border-bottom:1px solid #e5e9e1;overflow-wrap:anywhere}
+article:last-child{border:0;padding-bottom:0}b{display:grid;place-items:center;border-radius:12px;background:#e6eeea;font-size:22px;height:52px;font-variant-numeric:tabular-nums}article:first-child b{background:#ffcf73}h3{font-size:17px;line-height:1.4;margin:0 0 3px}
+footer{margin-top:22px;font-size:14px}a{color:#07594c}#empty{margin:18px 0 0}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:14px}section{padding:17px}header{height:65px}h1{margin-top:22px}p{margin-bottom:16px}article{gap:12px}h3{font-size:16px}}
+</style>
+<header><strong><svg width="33" height="33" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2.3" fill="#ffcf73"/><path d="M3 10a11 11 0 0 1 11 11M3 3a18 18 0 0 1 18 18" stroke="white" stroke-width="2.7" fill="none"/></svg>RSS Shortlist</strong><button id="lang">English</button></header>
+<h1 data-en="Which stories should come first?">読みたいニュースを上位に。</h1>
+<p data-en="Change the scores to rerank sample headlines instantly. No live feed or upload.">点数を変えると、架空の見出しがその場で並び替わります。実際のニュース取得や入力内容の送信はありません。</p>
+<main>
+<section><div class="line"><h2 data-en="Ranking rules">採点ルール</h2><button id="reset" data-en="Reset">初期化</button></div>
+<div class="pair"><label for="k1" data-en="Keyword">キーワード</label><label for="w1" data-en="Points">点数</label></div>
+<div class="pair"><input id="k1" maxlength="80"><input type="number" id="w1" min="0" max="99" inputmode="numeric"></div>
+<div class="pair"><input id="k2" maxlength="80" aria-label="キーワード 2 / Keyword 2"><input type="number" id="w2" min="0" max="99" inputmode="numeric" aria-label="点数 2 / Points 2"></div>
+<small data-en="Each match adds 0–99 points once. Clear both keywords to show all topics.">各語は1回だけ加点（0〜99点）。両方の語を消すと全分野が対象です。</small>
+<label for="exclude" data-en="Exclude words, separated by commas">除外する語（カンマ区切り）</label><input id="exclude" maxlength="300">
+<details><summary data-en="Edit sample headlines">見出しを編集する</summary>
+<label for="titles" data-en="One headline per line, newest first">新しい順に1行1件</label><textarea id="titles" rows="8" maxlength="12000"></textarea></details>
+</section>
+<section><div class="line"><h2 data-en="Your shortlist">選別結果</h2><button id="save" data-en="Save JSON">JSON保存</button></div>
+<div id="stats" role="status"></div><div id="results"></div>
+<p id="empty" data-en="No matches. Clear the keywords or edit the exclusions.">該当なし。キーワードや除外する語を減らしてください。</p>
+</section>
+</main>
+<footer><a id="guide" href="https://github.com/toaruswim-bot/rss-shortlist" data-en="Use real RSS feeds with Python ↗">実際のRSSを取得する手順 ↗</a><a href="https://github.com/toaruswim-bot/rss-shortlist/discussions/1" data-en="Share feedback ↗">感想・改善要望を送る ↗</a></footer>
+<script>
+const el=id=>document.getElementById(id);
+const labels=[...document.querySelectorAll('[data-en]')];
+labels.forEach(e=>e.dataset.ja=e.textContent);
+let en=!navigator.language.startsWith('ja'), rows=[];
+const examples=[
+ ['日本','貿易','野球','日本の港で新しい貿易ルートが開通','日本の鉄道、新路線の開業を発表','日本の野球チームが優勝','貿易手続きの電子化が進む','日本の港で新しい貿易ルートが開通','新しい美術館が開館'],
+ ['Japan','trade','baseball','Japan opens a new trade route','Japan announces a new rail line','Japan wins baseball tournament','Trade paperwork goes digital','Japan opens a new trade route','New art gallery opens downtown']
+];
+function reset(){
+ const [a,b,c,...titles]=examples[Number(en)];
+ Object.entries({k1:a,k2:b,w1:5,w2:3,exclude:c,titles:titles.join('\n')}).forEach(([k,v])=>el(k).value=v);
+ render();
+}
+function language(first=false){
+ const old=examples[Number(!en)];
+ const sample=first||(['k1','k2','exclude'].every((id,i)=>el(id).value===old[i])&&el('titles').value===old.slice(3).join('\n'));
+ document.documentElement.lang=en?'en':'ja';
+ labels.forEach(e=>e.textContent=en?e.dataset.en:e.dataset.ja);
+ el('lang').textContent=en?'日本語':'English';
+ el('guide').href='https://github.com/toaruswim-bot/rss-shortlist'+(en?'/blob/main/README.en.md':'#readme');
+ if(first)reset();
+ else if(sample){
+  const [a,b,c,...titles]=examples[Number(en)];
+  el('k1').value=a;el('k2').value=b;el('exclude').value=c;el('titles').value=titles.join('\n');
+ }
+ render();
+}
+function render(){
+ const rules=new Map();
+ for(const i of [1,2]){
+  const k=el('k'+i).value.trim();
+  if(k)rules.set(k,Math.min(99,Math.max(0,Math.trunc(+el('w'+i).value||0))));
+ }
+ const blocked=el('exclude').value.toLowerCase().split(/[,、，]/).map(x=>x.trim()).filter(Boolean);
+ const titles=el('titles').value.split('\n').map(t=>t.trim().replace(/\s+/g,' ')).filter(Boolean);
+ const seen=new Set();let excluded=0,dup=0,miss=0;rows=[];
+ for(const title of titles){
+  const key=title.toLowerCase();
+  if(blocked.some(b=>key.includes(b))){excluded++;continue}
+  const tags=[...rules.keys()].filter(k=>key.includes(k.toLowerCase()));
+  if(rules.size&&!tags.length){miss++;continue}
+  if(seen.has(key)){dup++;continue}
+  seen.add(key);
+  rows.push({title,score:tags.reduce((s,k)=>s+rules.get(k),0),tags});
+ }
+ rows.sort((a,b)=>b.score-a.score);
+ el('stats').textContent=en?
+  rows.length+' of '+titles.length+' kept · '+excluded+' excluded · '+miss+' unmatched · '+dup+' duplicate(s)':
+  titles.length+'件中 '+rows.length+'件採用 ｜ 除外 '+excluded+'・対象外 '+miss+'・重複 '+dup;
+ el('empty').hidden=!!rows.length;el('save').disabled=!rows.length;
+ const list=el('results');list.replaceChildren();
+ for(const row of rows){
+  const card=document.createElement('article'),score=document.createElement('b'),box=document.createElement('div'),title=document.createElement('h3'),why=document.createElement('small');
+  score.textContent=row.score;title.textContent=row.title;
+  why.textContent=row.tags.map(k=>k+' +'+rules.get(k)).join('  /  ')||(en?'All topics':'全分野');
+  box.append(title,why);card.append(score,box);list.append(card);
+ }
+}
+document.querySelector('main').oninput=render;
+for(const id of ['w1','w2'])el(id).onchange=()=>{el(id).value=Math.min(99,Math.max(0,Math.trunc(+el(id).value||0)));render()};
+el('lang').onclick=()=>{en=!en;language()};
+el('reset').onclick=reset;
+el('save').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({demo:true,candidates:rows},null,2)],{type:'application/json'}));
+ a.download='shortlist-demo.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+language(true);
+</script>
+</html>
