@@ -1,5 +1,7 @@
 # RSS Shortlist
 
+[English](README.en.md) · **日本語**
+
 Rank recent RSS 2.0 headlines by keyword and export a deduplicated JSON shortlist.
 Python 3.12, standard library only. No API key required.
 
