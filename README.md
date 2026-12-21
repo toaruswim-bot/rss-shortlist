@@ -3,6 +3,8 @@
 Rank recent RSS 2.0 headlines by keyword and export a deduplicated JSON shortlist.
 Python 3.12, standard library only. No API key required.
 
+[ダウンロード（最新版）](https://github.com/toaruswim-bot/rss-shortlist/releases/latest) · [日本語チュートリアル](https://qiita.com/toaruswim-bot/items/c4141f4b6d61d9d1ca19) · [使ってみた感想を共有](https://github.com/toaruswim-bot/rss-shortlist/discussions/1)
+
 ## 使い方
 
 複数のRSSから見出しを集め、キーワードの合計点が高い順、同点なら新着順に並べます。本文の取得や記事の自動公開は行いません。
@@ -25,7 +27,7 @@ example.json を local.json にコピーし、feeds に信頼できるHTTPSのRS
 
 python collect.py local.json で実行します。上の例で「Japan trade」の見出しは8点です。大文字小文字を区別せず部分一致で各語を一度加点します。weights が空なら全件を対象にします。
 
-## 不要な見出しを除く（main ブランチ、v0.1.0 には未収録）
+## 不要な見出しを除く（v0.2.0 以降）
 
 たとえば日本の貿易ニュースからスポーツ関連の記事を外す場合は、local.json を次のように設定します。
 
