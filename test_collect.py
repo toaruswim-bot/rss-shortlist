@@ -36,3 +36,19 @@ class Tests(unittest.TestCase):
         feeds = cfg["feeds"] + [dict(country="UK", url="b")]
         data = collect(dict(cfg, feeds=feeds), now, lambda url: "bad" if url=="b" else "<rss><channel/></rss>")
         self.assertEqual(data["failed"], [["UK", "ParseError"]])
+
+    def test_exclude_before_ranking(self):
+        xml = "<rss><channel>" + item("Japan EXPORT 輸出") + item("Japan") + "</channel></rss>"
+        result = collect(dict(cfg, exclude=[" export "]), now, lambda _: xml)
+        self.assertEqual([x["title"] for x in result["candidates"]], ["Japan"])
+
+    def test_exclude_without_weights(self):
+        xml = "<rss><channel>" + item("輸出") + "</channel></rss>"
+        result = collect(dict(cfg, weights={}, exclude=["輸入", "輸出"]), now, lambda _: xml)
+        self.assertEqual(result["candidates"], [])
+        self.assertEqual(result["raw"], {"JP": 0})
+
+    def test_bad_exclusions(self):
+        for bad in ("news", [""], [3], None):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "exclude"):
+                collect(dict(cfg, exclude=bad), now, lambda _: self.fail("unexpected fetch"))
