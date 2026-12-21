@@ -17,7 +17,16 @@ def fetch(url):
         return response.read(3500000)
 
 
-def parse(data, feed, cfg, now):
+def exclusions(cfg):
+    words = cfg.get("exclude", [])
+    if not isinstance(words, list) or any(
+        not isinstance(word, str) or not word.strip() for word in words
+    ):
+        raise ValueError("exclude must be a list of non-empty strings")
+    return tuple(word.strip().casefold() for word in words)
+
+
+def parse(data, feed, cfg, now, blocked=()):
     channel = ET.fromstring(data).find("channel")
     if channel is None:
         raise ValueError("Expected RSS 2.0")
@@ -34,7 +43,10 @@ def parse(data, feed, cfg, now):
             continue
         if not title or not timedelta() <= now-date <= timedelta(hours=cfg["hours"]):
             continue
-        matches = [k for k in cfg["weights"] if k.casefold() in title.casefold()]
+        folded = title.casefold()
+        if any(word in folded for word in blocked):
+            continue
+        matches = [k for k in cfg["weights"] if k.casefold() in folded]
         if cfg["weights"] and not matches:
             continue
         yield dict(country=feed["country"], title=title, url=link, source=host.hostname,
@@ -43,11 +55,12 @@ def parse(data, feed, cfg, now):
 
 
 def collect(cfg, now, reader=fetch):
+    blocked = exclusions(cfg)
     rows, counts, failed = [], {}, []
     for feed in cfg["feeds"]:
         country = feed["country"]
         try:
-            items = list(parse(reader(feed["url"]), feed, cfg, now))
+            items = list(parse(reader(feed["url"]), feed, cfg, now, blocked))
         except (OSError, ValueError, ET.ParseError, LookupError) as exc:
             failed.append([country, type(exc).__name__])
             continue
@@ -82,5 +95,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except RuntimeError as error:
+    except (RuntimeError, ValueError) as error:
         sys.exit(str(error))
