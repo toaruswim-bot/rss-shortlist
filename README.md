@@ -1,0 +1,39 @@
+# RSS Shortlist
+
+Rank recent RSS 2.0 headlines by keyword and export a deduplicated JSON shortlist.
+Python 3.12, standard library only. No API key required.
+
+## 使い方
+
+複数のRSSから見出しを集め、キーワードの合計点が高い順、同点なら新着順に並べます。本文の取得や記事の自動公開は行いません。
+
+```sh
+python -m unittest -v
+python collect.py example.json
+```
+
+最初のコマンドは通信不要です。次のコマンドは公開RSSに接続し、実行した場所に candidates.json を保存します。Windowsでは python を py に置き換えられます。
+
+## 設定例
+
+example.json を local.json にコピーし、feeds に信頼できるHTTPSのRSSを追加します。country は手動で付ける分類名です。hours は遡る時間、limit は出力上限です。いずれも正の整数を指定します。
+
+```json
+{"hours": 72, "limit": 10, "weights": {"trade": 3, "Japan": 5},
+ "feeds": [{"country":"World","url":"https://feeds.bbci.co.uk/news/world/rss.xml"}]}
+```
+
+python collect.py local.json で実行します。上の例で「Japan trade」の見出しは8点です。大文字小文字を区別せず部分一致で各語を一度加点します。weights が空なら全件を対象にします。
+
+## 出力の読み方
+
+- utc は実行日時、raw は分類ごとの条件一致数（重複込み）、failed は取得失敗の分類とエラー種別です。
+- candidates に見出し、記事URL、リンク先ドメイン、公開日時、分類、点数、一致語を記録します。同じURL（フラグメントを除く）または同じ見出しは上位だけ残します。
+- タイムゾーン付きpubDateがない記事や未来の記事は除外します。Atomには未対応です。1配信あたり3.5 MBまで読み取ります。
+- 全配信失敗時は前回ファイルを保持して異常終了します。一部成功時は成功分で更新し、該当なしなら空の一覧になります。利用前に utc と failed を確認してください。
+
+配信元の利用条件を確認し、取得間隔に配慮してください。MITはコードに適用されます。配信元のコンテンツは対象外です。
+
+## Contributing
+
+Please include your Python version, a minimal synthetic RSS sample and expected output in issues. Run the offline tests before submitting changes. Do not include private feed URLs or credentials.
