@@ -16,6 +16,14 @@ python collect.py example.json
 
 最初のコマンドは通信不要です。次のコマンドは公開RSSに接続し、実行した場所に candidates.json を保存します。Windowsでは python を py に置き換えられます。
 
+## 実際の配信で動作確認する（main ブランチ限定）
+
+[main のソース](https://github.com/toaruswim-bot/rss-shortlist/archive/refs/heads/main.zip)を展開し、`python check_live.py` を実行します。v0.2.0 の配布ZIPにはこの確認用スクリプトは含まれません。
+
+example.json の先頭の配信元に1回だけ接続し、見出しとURLの重複、採点、除外を確認します。candidates.json は変更しません。成功すると件数と `scoring and exclusion OK` が表示されます。
+
+2026年12月21日の検証では、Python 3.12 と標準設定でBBCの世界ニュースから19件を取得しました。件数は配信状況によって変わります。0件の場合は配信元の更新日時と hours を確認してください。
+
 ## 設定例
 
 example.json を local.json にコピーし、feeds に信頼できるHTTPSのRSSを追加します。country は手動で付ける分類名です。hours は遡る時間、limit は出力上限です。いずれも正の整数を指定します。
