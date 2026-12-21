@@ -2,6 +2,8 @@
 
 [English](README.en.md) · **日本語**
 
+[ブラウザで試す](https://toaruswim-bot.github.io/rss-shortlist/) — サンプルや自分の見出しで採点・除外・JSON保存を試せます。インストール不要で、実際のRSSは取得しません。
+
 Rank recent RSS 2.0 headlines by keyword and export a deduplicated JSON shortlist.
 Python 3.12, standard library only. No API key required.
 
