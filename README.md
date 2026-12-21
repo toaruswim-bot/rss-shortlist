@@ -25,6 +25,22 @@ example.json を local.json にコピーし、feeds に信頼できるHTTPSのRS
 
 python collect.py local.json で実行します。上の例で「Japan trade」の見出しは8点です。大文字小文字を区別せず部分一致で各語を一度加点します。weights が空なら全件を対象にします。
 
+## 不要な見出しを除く（main ブランチ、v0.1.0 には未収録）
+
+たとえば日本の貿易ニュースからスポーツ関連の記事を外す場合は、local.json を次のように設定します。
+
+```json
+{
+  "hours": 72,
+  "limit": 10,
+  "weights": {"Japan": 5, "trade": 3},
+  "exclude": ["baseball", "football"],
+  "feeds": [{"country": "World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml"}]
+}
+```
+
+「Japan football news」は採点前に除外し、「Japan trade talks」は8点です。英字の大小を区別せず、いずれかの語が見出しに含まれると除外します。weights が空でも有効です。exclude は省略または空配列で無効になります。空白だけの語は指定できません。
+
 ## 出力の読み方
 
 - utc は実行日時、raw は分類ごとの条件一致数（重複込み）、failed は取得失敗の分類とエラー種別です。
