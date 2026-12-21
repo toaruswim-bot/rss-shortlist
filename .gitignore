@@ -1,0 +1,5 @@
+local.json
+candidates.json
+candidates.tmp
+__pycache__/
+.env
