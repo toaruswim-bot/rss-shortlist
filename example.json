@@ -1,0 +1,8 @@
+{
+  "hours": 48,
+  "limit": 30,
+  "weights": {},
+  "feeds": [
+    {"country": "World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml"}
+  ]
+}
