@@ -2,6 +2,8 @@
 
 **English** · [日本語](README.md) · [Download main (ZIP)](https://github.com/toaruswim-bot/rss-shortlist/archive/refs/heads/main.zip) · [Releases](https://github.com/toaruswim-bot/rss-shortlist/releases) · [Share feedback](https://github.com/toaruswim-bot/rss-shortlist/discussions/1)
 
+[Try the interactive demo](https://toaruswim-bot.github.io/rss-shortlist/) — Rank sample headlines or paste your own, filter duplicates and save JSON. Runs locally in your browser without fetching live feeds.
+
 Turn RSS 2.0 headlines into a ranked JSON reading list. Choose which words matter, filter out unwanted topics, and remove duplicate links and headlines across feeds.
 
 Tested with Python 3.12. Uses only the standard library. No API key required.
